@@ -18,9 +18,9 @@
     },
     "devDependencies": {
         "@babel/generator": "8.1.5",
-        "@enormora/eslint-config-base": "0.0.86",
-        "@enormora/eslint-config-node": "0.0.56",
-        "@enormora/eslint-config-typescript": "0.0.90",
+        "@enormora/eslint-config-base": "0.0.87",
+        "@enormora/eslint-config-node": "0.0.57",
+        "@enormora/eslint-config-typescript": "0.0.91",
         "@enormora/tsconfig-node": "0.0.3",
         "@packtory/cli": "0.0.132",
         "@packtory/github-release-gate": "0.0.93",
