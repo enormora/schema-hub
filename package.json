@@ -28,7 +28,7 @@
         "@stryker-mutator/api": "10.1.1",
         "@stryker-mutator/core": "10.1.1",
         "@stryker-mutator/instrumenter": "10.1.1",
-        "@types/babel__generator": "7.27.0",
+        "@types/babel__generator": "7.27.1",
         "@types/common-tags": "1.8.4",
         "@types/sinon": "22.0.2",
         "c8": "12.0.0",
