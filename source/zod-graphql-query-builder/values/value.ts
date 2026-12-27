@@ -47,7 +47,7 @@ function normalizeObjectValue(value: GraphqlObjectValue): NormalizedGraphqlValue
         if (!isValidGraphqlName(fieldName)) {
             throw new Error(`Field name "${fieldName}" is not a valid GraphQL field name`);
         }
-        // eslint-disable-next-line @typescript-eslint/no-use-before-define -- mutual recursion
+
         const normalizedFieldValue = normalizeGraphqlValue(fieldValue);
         serializedFields.push(`${fieldName}: ${normalizedFieldValue.serializedValue}`);
         referencedVariables = mergeVariables(referencedVariables, normalizedFieldValue.referencedVariables);
@@ -64,7 +64,6 @@ function normalizeListValue(value: readonly GraphqlValue[]): NormalizedGraphqlVa
     const serializedItems: string[] = [];
 
     for (const item of value) {
-        // eslint-disable-next-line @typescript-eslint/no-use-before-define -- mutual recursion
         const normalizedItem = normalizeGraphqlValue(item);
         serializedItems.push(normalizedItem.serializedValue);
         referencedVariables = mergeVariables(referencedVariables, normalizedItem.referencedVariables);

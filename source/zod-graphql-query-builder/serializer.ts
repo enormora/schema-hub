@@ -194,7 +194,6 @@ export function collectSchemaReferences(
         }
         visiting.add(objectSchema);
         for (const childSchema of Object.values(objectSchema._zod.def.shape)) {
-            // eslint-disable-next-line @typescript-eslint/no-use-before-define -- mutual recursion
             visitField(childSchema);
         }
         visiting.delete(objectSchema);
@@ -248,7 +247,6 @@ function storeFragmentDefinition(
     objectSchema: StrictObjectSchema<FieldShape>,
     context: BuildContext
 ): void {
-    // eslint-disable-next-line @typescript-eslint/no-use-before-define -- mutual recursion
     const body = serializeObjectSchemaInline(registry, objectSchema, context);
     context.definitions.set(allocation.fragmentName, {
         typeName: allocation.typeName,
@@ -287,7 +285,6 @@ function serializeObjectSchemaInline(
     let referencedVariables = new Set<string>();
     const serializedEntries: string[] = [];
     for (const [ fieldName, fieldSchema ] of entries) {
-        // eslint-disable-next-line @typescript-eslint/no-use-before-define -- recursion
         const serializedField = serializeFieldSchema(registry, fieldName, fieldSchema, context);
         referencedVariables = mergeVariables(referencedVariables, serializedField.referencedVariables);
         serializedEntries.push(serializedField.serializedValue);

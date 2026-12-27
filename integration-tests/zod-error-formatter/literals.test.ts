@@ -25,8 +25,10 @@ test('formats messages for invalid string literals if they are missing from a pr
 
 test('formats messages for invalid string literals if they are missing from a key', function () {
     const schema = z.tuple([ z.number(), z.literal('foo'), z.number() ]);
-    // eslint-disable-next-line no-sparse-arrays -- sparse array needed to test this use-case
-    const result = safeParse(schema, [ 0, , 1 ]);
+    const sparseInput = [ 0 ];
+    const lastInputIndex = 2;
+    sparseInput[lastInputIndex] = 1;
+    const result = safeParse(schema, sparseInput);
 
     assert.strictEqual(result.success, false);
     assert.deepStrictEqual(result.error.issues, [

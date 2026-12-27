@@ -15,8 +15,10 @@ test('formats messages for invalid items in tuple schemas correctly', function (
 
 test('formats messages for missing keys correctly', function () {
     const schema = z.tuple([ z.string(), z.string(), z.string() ]);
-    // eslint-disable-next-line no-sparse-arrays -- we need a sparse array to test this use-case
-    const result = safeParse(schema, [ 'a', , 'b' ]);
+    const sparseInput = [ 'a' ];
+    const lastInputIndex = 2;
+    sparseInput[lastInputIndex] = 'b';
+    const result = safeParse(schema, sparseInput);
 
     assert.strictEqual(result.success, false);
     assert.deepStrictEqual(result.error.issues, [

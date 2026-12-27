@@ -9,7 +9,6 @@ function formatCombinedMessage(issues: NonEmptyArray<string>): string {
 }
 
 export class FormattedZodError extends Error {
-    // eslint-disable-next-line restricted-syntax-typescript/no-public-class-property -- issues is part of the error's public API
     public readonly issues: NonEmptyArray<string>;
 
     public constructor(issues: NonEmptyArray<string>, options?: ErrorOptions) {
