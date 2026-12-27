@@ -18,12 +18,13 @@ const {
     formatUnrecognizedKeysIssueMessage
 } = issueSpecificFormatters;
 
-type ZodIssueCode = Exclude<$ZodIssue['code'], undefined>;
+type IssueByCode = { readonly [Issue in $ZodIssue as Issue['code']]: Issue; };
+type ZodIssueCode = keyof IssueByCode;
 
 type FormatNestedIssue = (issue: $ZodIssue, input: unknown) => string;
 
 type FormatterForCode<Code extends ZodIssueCode> = (
-    issue: Extract<$ZodIssue, { readonly code: Code; }>,
+    issue: IssueByCode[Code],
     input: unknown,
     formatNestedIssue: FormatNestedIssue
 ) => string;
@@ -59,16 +60,17 @@ const issueCodeToFormatterMap: FormatterMap = {
     invalid_element: formatInvalidElementIssueMessage
 };
 
+function formatIssueMessage<Code extends ZodIssueCode>(
+    issue: IssueByCode[Code] & { readonly code: Code; },
+    input: unknown,
+    formatNestedIssue: FormatNestedIssue
+): string {
+    return issueCodeToFormatterMap[issue.code](issue, input, formatNestedIssue);
+}
+
 export function formatIssue(issue: $ZodIssue, input: unknown): string {
     const { path, code } = issue;
-
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion -- the formatter looked up by issue code accepts that specific issue, which the map type can't express
-    const formatter = issueCodeToFormatterMap[code] as (
-        issue: $ZodIssue,
-        input: unknown,
-        formatNestedIssue: FormatNestedIssue
-    ) => string;
-    const message = formatter(issue, input, formatIssue);
+    const message = formatIssueMessage(issue, input, formatIssue);
 
     if (selfPrefixingCodes.has(code)) {
         return message;
