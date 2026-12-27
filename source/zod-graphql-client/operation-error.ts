@@ -41,7 +41,7 @@ function causeOf(details: OperationErrorDetails): unknown {
 }
 
 export class GraphqlOperationError extends Error {
-    // eslint-disable-next-line @typescript-eslint/no-restricted-types, restricted-syntax-typescript/no-public-class-property -- no type-fest installed; details is part of the error's public API
+    // eslint-disable-next-line @typescript-eslint/no-restricted-types -- no type-fest installed; details is part of the error's public API
     public readonly details: Omit<OperationErrorDetails, 'message'>;
 
     // eslint-disable-next-line unicorn/custom-error-definition -- constructor takes a domain details object rather than message + options
