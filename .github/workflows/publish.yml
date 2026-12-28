@@ -14,6 +14,7 @@ jobs:
         runs-on: ubuntu-26.04
         name: Evaluate GitHub release gate
         permissions:
+            actions: read # required by the release gate to inspect CI runs
             contents: read # required for actions/checkout to read the workflow source
             issues: read # required by the release gate to inspect open issues for activity
             pull-requests: read # required by the release gate to inspect open PRs for activity
@@ -34,7 +35,10 @@ jobs:
               run: npm clean-install --ignore-scripts
             - name: Evaluate GitHub release gate
               id: release-gate
-              run: npx just release-gate
+              run: |
+                  CHECKED_OUT_HEAD_HASH=$(git rev-parse --verify HEAD)
+                  export CHECKED_OUT_HEAD_HASH
+                  npx just release-gate
               env:
                   CI_WORKFLOW_FILE: continuous-integration.yml
                   DEFAULT_BRANCH: main
@@ -61,6 +65,15 @@ jobs:
               with:
                   ref: ${{ needs.evaluate-gate.outputs.main_head_sha }}
                   persist-credentials: false
+            - name: Verify the approved commit
+              env:
+                  APPROVED_COMMIT: ${{ needs.evaluate-gate.outputs.main_head_sha }}
+              run: |
+                  checked_out_commit=$(git rev-parse --verify HEAD)
+                  if [ "${checked_out_commit}" != "${APPROVED_COMMIT}" ]; then
+                    echo "::error::Publication requires checkout of approved commit '${APPROVED_COMMIT}', found '${checked_out_commit}'."
+                    exit 1
+                  fi
             - name: Use Node.js
               uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
               with:
