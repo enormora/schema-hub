@@ -2,14 +2,12 @@ import type { $ZodIssueInvalidType, util } from 'zod/v4/core';
 import { isNonEmptyArray, type NonEmptyArray } from '../tuple/non-empty-array.ts';
 
 function joinList(values: NonEmptyArray<string>, separator: string, lastItemSeparator: string): string {
-    const initialList = Array.from(values);
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion -- values is a NonEmptyArray, so pop() always returns an item
-    const lastItem = initialList.pop() as string;
-
-    if (initialList.length === 0) {
-        return lastItem;
+    if (values.length === 1) {
+        return values[0];
     }
 
+    const initialList = Array.from(values);
+    const lastItem = initialList.pop();
     const joinedInitialList = initialList.join(separator);
     return `${joinedInitialList}${lastItemSeparator}${lastItem}`;
 }
