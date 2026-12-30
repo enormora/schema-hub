@@ -249,7 +249,7 @@ export function createClientFactory(dependencies: CreateClientDependencies): Cre
 
         async function performOperation<Schema extends QuerySchema>(
             operationType: OperationType,
-            handle: OperationTarget,
+            handle: OperationTarget<Schema>,
             valuesOrOptions: unknown,
             maybeOptions: OperationOptions | undefined
         ): Promise<OperationResult<Schema>> {
@@ -262,12 +262,10 @@ export function createClientFactory(dependencies: CreateClientDependencies): Cre
             const payload = buildOperationPayload(toBuildPayloadInput(operationType, inputs));
 
             if (clientOptions.persistedQueries === true) {
-                // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion -- inputs.schema is the QuerySchema bound to this Schema type parameter
-                return performPersistedQueryOperation(inputs.schema as Schema, inputs.options, payload);
+                return performPersistedQueryOperation(inputs.schema, inputs.options, payload);
             }
 
-            // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion -- inputs.schema is the QuerySchema bound to this Schema type parameter
-            return fetchAndParse(inputs.schema as Schema, inputs.options, payload);
+            return fetchAndParse(inputs.schema, inputs.options, payload);
         }
 
         async function query<

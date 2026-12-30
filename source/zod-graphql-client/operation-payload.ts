@@ -53,7 +53,7 @@ export function buildOperationPayload(input: BuildOperationPayloadInput): BuiltO
     };
 }
 
-export type OperationTarget = OperationHandle<QuerySchema, MaybeVariables>;
+export type OperationTarget<Schema extends QuerySchema = QuerySchema> = OperationHandle<Schema, MaybeVariables>;
 
 type WithVariables<Variables extends AnyVariableMapHandle> = readonly [
     values: ValuesOfVariableMapHandle<Variables>,
@@ -64,23 +64,23 @@ type WithoutVariables = readonly [options?: OperationOptions];
 export type OperationCallArgs<V extends MaybeVariables> = V extends AnyVariableMapHandle ? WithVariables<V>
     : WithoutVariables;
 
-export type ResolvedOperationInputs = {
-    readonly schema: QuerySchema;
+export type ResolvedOperationInputs<Schema extends QuerySchema = QuerySchema> = {
+    readonly schema: Schema;
     readonly operationName: string | undefined;
     readonly variableDefinitions: Readonly<Record<string, string>>;
     readonly variableValues: Readonly<Record<string, unknown>>;
     readonly options: OperationOptions;
 };
 
-export type ResolveOperationInputsResult =
+type ResolveOperationInputsResult<Schema extends QuerySchema> =
     OperationFailureResult |
-    { readonly success: true; readonly data: ResolvedOperationInputs; };
+    { readonly success: true; readonly data: ResolvedOperationInputs<Schema>; };
 
-export function resolveOperationInputs(
-    handle: OperationTarget,
+export function resolveOperationInputs<Schema extends QuerySchema>(
+    handle: OperationTarget<Schema>,
     valuesOrOptions: unknown,
     maybeOptions: OperationOptions | undefined
-): ResolveOperationInputsResult {
+): ResolveOperationInputsResult<Schema> {
     if (handle.variables === undefined) {
         return {
             success: true,
