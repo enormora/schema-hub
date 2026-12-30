@@ -6,17 +6,17 @@ import { identifier, isNode, VISITOR_KEYS, type Node as BabelNode } from '@babel
 import {
     defaultZodMutatorSettings,
     withDefaultZodMutators,
-    withZodMutators,
-    type ZodMutatorSettings
+    withZodMutators
 } from './entry-point.ts';
 import { createZodMutators, createZodMutatorsWithResolver } from './mutations.ts';
 import {
     zodMutationCategories,
     zodMutationOperators,
-    type ZodMutationOperator
+    type ZodMutationOperator,
+    type ZodMutatorSettings
 } from './operator.ts';
 import { fileNameOf, type MutationPath } from './ast.ts';
-import { inertResolverEnv, type ResolvedModule, type ResolverEnv } from './binding-resolution.ts';
+import { inertResolverEnv, type ResolvedModule, type ResolverEnv } from './zod-bindings.ts';
 
 type StrykerMutatorRegistry = {
     readonly allMutators: readonly { readonly name: string; }[];

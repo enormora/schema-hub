@@ -10,7 +10,7 @@ export type VariableEntry = $ZodType | ExplicitVariableEntry;
 
 type SchemaFromZodType<Entry> = Entry extends $ZodType ? Entry : never;
 
-export type EntrySchema<Entry extends VariableEntry> = Entry extends ExplicitVariableEntry<infer Schema> ? Schema
+type EntrySchema<Entry extends VariableEntry> = Entry extends ExplicitVariableEntry<infer Schema> ? Schema
     : SchemaFromZodType<Entry>;
 
 export type EntryValueType<Entry extends VariableEntry> = TypeOf<EntrySchema<Entry>>;

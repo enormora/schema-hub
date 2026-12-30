@@ -13,11 +13,11 @@ import {
     expressionStyle,
     getZodCallName,
     getZodCallStyle,
+    inertResolverEnv,
     isZodSchemaExpression,
     replaceZodCallee,
     type ZodBindings
 } from './zod-bindings.ts';
-import { inertResolverEnv } from './binding-resolution.ts';
 
 const emptyBindings: ZodBindings = {
     namespaces: [],

@@ -12,6 +12,7 @@ import {
 import {
     getMemberName,
     numericArgumentMutations,
+    removeCheckArguments,
     type CallExpression,
     type MutationPath
 } from './ast.ts';
@@ -144,24 +145,13 @@ function removeChecksFromCheckCall(
     names: ReadonlySet<string>,
     lengthLowerBoundNames: ReadonlySet<string>
 ): readonly BabelNode[] {
-    if (!isMemberExpression(call.callee) || getMemberName(call.callee) !== 'check') {
-        return [];
-    }
-
-    return call.arguments.flatMap(function (argument, index) {
-        if (
-            !isCallExpression(argument) ||
-            !names.has(getZodCallName(bindings, argument) ?? '') ||
-            isVacuousLengthBound(getZodCallName(bindings, argument), argument, lengthLowerBoundNames)
-        ) {
-            return [];
+    return removeCheckArguments(call, function (argument) {
+        if (!isCallExpression(argument)) {
+            return false;
         }
 
-        const clone = cloneNode<BabelCallExpression>(call, true);
-        clone.arguments = clone.arguments.filter(function (_check, checkIndex) {
-            return checkIndex !== index;
-        });
-        return [ clone ];
+        const name = getZodCallName(bindings, argument);
+        return names.has(name ?? '') && !isVacuousLengthBound(name, argument, lengthLowerBoundNames);
     });
 }
 

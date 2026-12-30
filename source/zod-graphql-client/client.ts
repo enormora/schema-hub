@@ -57,11 +57,37 @@ export type CreateClientDependencies = {
 const defaultRequestTimeout = 10_000;
 const successResponseStatusCode = 200;
 
-export function extractDataOrThrow<Data>(result: OperationResultForType<Data>): Data {
+function extractDataOrThrow<Data>(result: OperationResultForType<Data>): Data {
     if (result.success) {
         return result.data;
     }
     throw new GraphqlOperationError(result.errorDetails);
+}
+
+export function addThrowingOperations(operations: Pick<GraphqlClient, 'mutate' | 'query'>): GraphqlClient {
+    const { query, mutate } = operations;
+
+    async function queryOrThrow<
+        Schema extends QuerySchema,
+        Variables extends MaybeVariables = undefined
+    >(
+        handle: OperationHandle<Schema, Variables>,
+        ...rest: OperationCallArgs<Variables>
+    ): Promise<TypeOf<Schema>> {
+        return extractDataOrThrow(await query(handle, ...rest));
+    }
+
+    async function mutateOrThrow<
+        Schema extends QuerySchema,
+        Variables extends MaybeVariables = undefined
+    >(
+        handle: OperationHandle<Schema, Variables>,
+        ...rest: OperationCallArgs<Variables>
+    ): Promise<TypeOf<Schema>> {
+        return extractDataOrThrow(await mutate(handle, ...rest));
+    }
+
+    return { query, queryOrThrow, mutate, mutateOrThrow };
 }
 
 async function parseServerResponse(response: Response): Promise<OperationResultForType<unknown>> {
@@ -290,26 +316,6 @@ export function createClientFactory(dependencies: CreateClientDependencies): Cre
             return performOperation('mutation', handle, rest[0], rest[1]);
         }
 
-        async function queryOrThrow<
-            Schema extends QuerySchema,
-            Variables extends MaybeVariables = undefined
-        >(
-            handle: OperationHandle<Schema, Variables>,
-            ...rest: OperationCallArgs<Variables>
-        ): Promise<TypeOf<Schema>> {
-            return extractDataOrThrow(await query(handle, ...rest));
-        }
-
-        async function mutateOrThrow<
-            Schema extends QuerySchema,
-            Variables extends MaybeVariables = undefined
-        >(
-            handle: OperationHandle<Schema, Variables>,
-            ...rest: OperationCallArgs<Variables>
-        ): Promise<TypeOf<Schema>> {
-            return extractDataOrThrow(await mutate(handle, ...rest));
-        }
-
-        return { query, queryOrThrow, mutate, mutateOrThrow };
+        return addThrowingOperations({ query, mutate });
     };
 }

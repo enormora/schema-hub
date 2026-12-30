@@ -1,17 +1,7 @@
 import type { PartialStrykerOptions } from '@stryker-mutator/api/core';
 import { createInstrumenter } from '@stryker-mutator/instrumenter';
-import {
-    zodMutationCategories,
-    zodMutationOperators,
-    type ZodMutationCategory,
-    type ZodMutationOperator
-} from './operator.ts';
+import { zodMutationCategories, zodMutationOperators, type ZodMutatorSettings } from './operator.ts';
 import { installZodMutators } from './registry.ts';
-
-export type ZodMutatorSettings = {
-    readonly includedCategories: readonly ZodMutationCategory[] | undefined;
-    readonly includedOperators: readonly ZodMutationOperator[] | undefined;
-};
 
 export const defaultZodMutatorSettings: ZodMutatorSettings = {
     includedCategories: zodMutationCategories,
@@ -41,5 +31,6 @@ export {
     zodMutationOperatorCategories,
     zodMutationOperators,
     type ZodMutationCategory,
-    type ZodMutationOperator
+    type ZodMutationOperator,
+    type ZodMutatorSettings
 } from './operator.ts';

@@ -1,8 +1,7 @@
 import { isCallExpression, type Node as BabelNode } from '@babel/types';
 import type { CallExpression, MutationPath } from './ast.ts';
 import type { ZodMutationOperator } from './operator.ts';
-import { readZodBindings, type ZodBindings } from './zod-bindings.ts';
-import type { ResolverEnv } from './binding-resolution.ts';
+import { readZodBindings, type ResolverEnv, type ZodBindings } from './zod-bindings.ts';
 
 export type ZodMutator = {
     readonly name: ZodMutationOperator;

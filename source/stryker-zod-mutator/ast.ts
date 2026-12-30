@@ -84,7 +84,7 @@ export function fileNameOf(path: MutationPath): string | null {
     return hubFileName(path) ?? (typeof locationFileName === 'string' ? locationFileName : null);
 }
 
-export function callExpression(callee: SchemaExpression, args: readonly SchemaExpression[]): BabelCallExpression {
+function callExpression(callee: SchemaExpression, args: readonly SchemaExpression[]): BabelCallExpression {
     return buildCallExpression(callee, Array.from(args));
 }
 
@@ -167,5 +167,26 @@ export function numericArgumentMutations(
         const clone = cloneNode<BabelCallExpression>(call, true);
         clone.arguments[argumentIndex] = valueToNode(argument.value + offset);
         return clone;
+    });
+}
+
+export function removeCheckArguments(
+    call: CallExpression,
+    isRemovable: (argument: BabelNode) => boolean
+): readonly BabelCallExpression[] {
+    if (!isMemberExpression(call.callee) || getMemberName(call.callee) !== 'check') {
+        return [];
+    }
+
+    return call.arguments.flatMap(function (argument, index) {
+        if (!isRemovable(argument)) {
+            return [];
+        }
+
+        const clone = cloneNode<BabelCallExpression>(call, true);
+        clone.arguments = clone.arguments.filter(function (_check, checkIndex) {
+            return checkIndex !== index;
+        });
+        return [ clone ];
     });
 }
