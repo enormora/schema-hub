@@ -3,11 +3,14 @@
 import {
     $ZodArray,
     $ZodBoolean,
+    type $ZodCheckDef,
+    type $ZodCheckNumberFormatDef,
     $ZodNullable,
     $ZodNumber,
     $ZodOptional,
     $ZodString,
-    type $ZodType
+    type $ZodType,
+    type $ZodTypeDef
 } from 'zod/v4/core';
 
 export class GraphqlTypeInferenceError extends Error {
@@ -20,21 +23,23 @@ export class GraphqlTypeInferenceError extends Error {
 
 const integerNumberFormats = new Set([ 'safeint', 'int32', 'int64', 'uint32', 'uint64' ]);
 
-type NumberDefShape = {
-    readonly format?: string;
-    readonly checks?: readonly { readonly _zod: { readonly def: { readonly format?: string; }; }; }[];
-};
+type NumberFormatDefinition = Readonly<
+    Partial<Pick<$ZodCheckNumberFormatDef, 'format'>> & ($ZodCheckDef | $ZodTypeDef)
+>;
+
+function hasIntegerFormatDefinition(definition: NumberFormatDefinition): boolean {
+    return definition.format !== undefined && integerNumberFormats.has(definition.format);
+}
 
 function hasIntegerFormat(schema: $ZodNumber): boolean {
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion -- reads the number schema's internal def shape, which zod doesn't expose with precise types
-    const def = schema._zod.def as NumberDefShape;
-    if (def.format !== undefined && integerNumberFormats.has(def.format)) {
+    const { def } = schema._zod;
+    if (hasIntegerFormatDefinition(def)) {
         return true;
     }
+
     const { checks = [] } = def;
     return checks.some(function (check) {
-        const checkFormat = check._zod.def.format;
-        return checkFormat !== undefined && integerNumberFormats.has(checkFormat);
+        return hasIntegerFormatDefinition(check._zod.def);
     });
 }
 
