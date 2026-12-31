@@ -1,5 +1,5 @@
 import { type KyInstance, type Options as KyRequestOptions, TimeoutError } from 'ky';
-import type { output as TypeOf } from 'zod/v4/core';
+import type { $ZodType, output as TypeOf } from 'zod/v4/core';
 import { safeParse } from '../zod-error-formatter/formatter.ts';
 import type { QuerySchema } from '../zod-graphql-query-builder/query-schema.ts';
 import type { MaybeVariables } from './define-variables.ts';
@@ -101,13 +101,12 @@ async function toServerResult(response: Response): Promise<OperationResultForTyp
 }
 
 function parseResponseData<Schema extends QuerySchema>(schema: Schema, data: unknown): OperationResult<Schema> {
-    const dataParseResult = safeParse(schema, data);
+    const dataParseResult = safeParse<$ZodType & Schema>(schema, data);
 
     if (dataParseResult.success) {
         return {
             success: true,
-            // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion -- the schema parses its input into TypeOf<Schema>
-            data: dataParseResult.data as TypeOf<Schema>
+            data: dataParseResult.data
         };
     }
 
