@@ -36,7 +36,7 @@
         "common-tags": "1.8.2",
         "dependency-cruiser": "18.9.1",
         "eslint": "10.17.0",
-        "jscpd": "5.4.4",
+        "jscpd": "5.5.0",
         "knip": "6.59.0",
         "rust-just": "1.60.0",
         "sinon": "22.1.0",
