@@ -1,7 +1,7 @@
 import { createZodMutator, type ZodMutator } from './mutation-definition.ts';
 import { mutationDefinitions } from './mutation-catalog.ts';
 import type { ZodMutationOperator } from './operator.ts';
-import type { ResolverEnv } from './binding-resolution.ts';
+import type { ResolverEnv } from './zod-bindings.ts';
 import { filesystemResolverEnv } from './filesystem-module-loader.ts';
 
 export function createZodMutatorsWithResolver(

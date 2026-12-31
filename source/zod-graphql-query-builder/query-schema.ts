@@ -133,7 +133,7 @@ interface FieldNullable extends ZodNullableGh4611IssueWorkaround<FieldSchema> {}
 interface FieldOptional extends ZodOptionalGh4611IssueWorkaround<FieldSchema> {}
 interface FieldReadonly extends ZodReadonlyGh4611IssueWorkaround<FieldSchema> {}
 interface FieldPipe extends ZodPipeGh4611IssueWorkaround<FieldSchema, $ZodTransform> {}
-export type WrappedFieldSchema =
+type WrappedFieldSchema =
     FieldLazy |
     FieldNullable |
     FieldOptional |
@@ -221,7 +221,7 @@ export function isFieldArraySchema(schema: FieldSchema): schema is FieldArray {
     return schema instanceof $ZodArray;
 }
 
-export function isFieldTupleSchema(schema: FieldSchema): schema is FieldSchemaTuple {
+function isFieldTupleSchema(schema: FieldSchema): schema is FieldSchemaTuple {
     return schema instanceof $ZodTuple;
 }
 

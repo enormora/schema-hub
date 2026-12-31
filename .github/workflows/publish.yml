@@ -23,12 +23,12 @@ jobs:
             reason: ${{ steps.release-gate.outputs.reason }}
             main_head_sha: ${{ steps.release-gate.outputs.main_head_sha }}
         steps:
-            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+            - uses: actions/checkout@v7.0.1
               with:
                   ref: main
                   persist-credentials: false
             - name: Use Node.js
-              uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+              uses: actions/setup-node@v7.2.0
               with:
                   node-version: 26.x
             - name: Install dependencies from the lockfile
@@ -61,7 +61,7 @@ jobs:
             contents: read # required for actions/checkout to read the workflow source
             id-token: write # required by npm trusted publishing to mint the OIDC token
         steps:
-            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+            - uses: actions/checkout@v7.0.1
               with:
                   ref: ${{ needs.evaluate-gate.outputs.main_head_sha }}
                   persist-credentials: false
@@ -75,7 +75,7 @@ jobs:
                     exit 1
                   fi
             - name: Use Node.js
-              uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+              uses: actions/setup-node@v7.2.0
               with:
                   node-version: 26.x
             - name: Install dependencies from the lockfile

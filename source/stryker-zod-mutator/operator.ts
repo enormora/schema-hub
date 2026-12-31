@@ -99,3 +99,8 @@ export const zodMutationOperatorCategories: Record<ZodMutationOperator, ZodMutat
     ZodCoercionRemove: 'coercion',
     ZodReferencedSchemaWiden: 'reference'
 };
+
+export type ZodMutatorSettings = {
+    readonly includedCategories: readonly ZodMutationCategory[] | undefined;
+    readonly includedOperators: readonly ZodMutationOperator[] | undefined;
+};

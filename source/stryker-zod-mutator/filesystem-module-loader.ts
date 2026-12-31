@@ -2,7 +2,7 @@ import { dirname } from 'node:path';
 import ts from 'typescript';
 import { parse } from '@babel/parser';
 import type { Program } from '@babel/types';
-import type { ResolvedModule, ResolverEnv } from './binding-resolution.ts';
+import type { ResolvedModule, ResolverEnv } from './zod-bindings.ts';
 
 const babelPlugins: readonly ('jsx' | 'typescript')[] = [ 'typescript', 'jsx' ];
 

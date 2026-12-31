@@ -38,21 +38,6 @@ import {
     type ZodBindings
 } from './zod-bindings.ts';
 
-export type ResolvedModule = {
-    readonly program: Program;
-    readonly fileName: string;
-};
-
-export type ResolverEnv = {
-    readonly loadModule: (specifier: string, fromFileName: string) => ResolvedModule | null;
-};
-
-export const inertResolverEnv: ResolverEnv = {
-    loadModule() {
-        return null;
-    }
-};
-
 type Resolution = {
     readonly expression: SchemaExpression;
     readonly bindings: ZodBindings;

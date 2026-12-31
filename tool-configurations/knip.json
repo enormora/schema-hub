@@ -1,0 +1,29 @@
+{
+    "$schema": "https://unpkg.com/knip@6/schema.json",
+    "entry": [
+        "source/zod-error-formatter/formatter.ts!",
+        "source/zod-graphql-query-builder/entry-point.ts!",
+        "source/zod-graphql-client/entry-point.ts!",
+        "source/zod-graphql-fake-client/fake-client.ts!",
+        "source/stryker-zod-mutator/entry-point.ts!",
+        "source/**/*.test.ts",
+        "source/**/*.type-test.ts",
+        "tool-configurations/*.config.js",
+        "packtory.config.js"
+    ],
+    "project": [
+        "source/**/*.ts!",
+        "!source/**/*.test.ts!",
+        "!source/**/*.type-test.ts!",
+        "*.js",
+        "tool-configurations/*.js"
+    ],
+    "ignoreDependencies": [
+        "@ls-lint/ls-lint",
+        "@packtory/github-release-gate",
+        "@stryker-mutator/core",
+        "jscpd",
+        "c8",
+        "tslib"
+    ]
+}

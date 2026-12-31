@@ -24,7 +24,21 @@ import {
     type MutationPath,
     type SchemaExpression
 } from './ast.ts';
-import type { ResolverEnv } from './binding-resolution.ts';
+
+export type ResolvedModule = {
+    readonly program: Program;
+    readonly fileName: string;
+};
+
+export type ResolverEnv = {
+    readonly loadModule: (specifier: string, fromFileName: string) => ResolvedModule | null;
+};
+
+export const inertResolverEnv: ResolverEnv = {
+    loadModule() {
+        return null;
+    }
+};
 
 export type ZodApiStyle = 'classic' | 'mini';
 
@@ -185,13 +199,13 @@ export function readZodBindings(path: MutationPath, env: ResolverEnv): ZodBindin
     return buildZodBindings(findProgram(path) ?? buildProgram([]), fileNameOf(path), env);
 }
 
-export function getDirectBinding(bindings: ZodBindings, localName: string): DirectBinding | null {
+function getDirectBinding(bindings: ZodBindings, localName: string): DirectBinding | null {
     return bindings.directBindings.find(function (binding) {
         return binding.localName === localName;
     }) ?? null;
 }
 
-export function getNamespaceStyle(bindings: ZodBindings, localName: string): ZodApiStyle | null {
+function getNamespaceStyle(bindings: ZodBindings, localName: string): ZodApiStyle | null {
     return bindings
         .namespaces
         .find(function (binding) {
@@ -200,7 +214,7 @@ export function getNamespaceStyle(bindings: ZodBindings, localName: string): Zod
         ?.style ?? null;
 }
 
-export function isZodNamespaceMember(bindings: ZodBindings, expression: BabelNode): boolean {
+function isZodNamespaceMember(bindings: ZodBindings, expression: BabelNode): boolean {
     if (!isMemberExpression(expression) || !isIdentifier(expression.object)) {
         return false;
     }

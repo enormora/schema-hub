@@ -27,7 +27,7 @@ export default [
     },
     {
         ...nodeConfigFileConfig,
-        files: [ 'eslint.config.js', 'packtory.config.js' ],
+        files: [ 'eslint.config.js', 'packtory.config.js', 'tool-configurations/*.config.js' ],
         rules: {
             ...nodeConfigFileConfig.rules,
 

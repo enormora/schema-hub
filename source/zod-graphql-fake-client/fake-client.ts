@@ -1,5 +1,5 @@
 import type { output as TypeOf } from 'zod/v4/core';
-import { extractDataOrThrow, type GraphqlClient } from '../zod-graphql-client/client.ts';
+import { addThrowingOperations, type GraphqlClient } from '../zod-graphql-client/client.ts';
 import type { MaybeVariables } from '../zod-graphql-client/define-variables.ts';
 import type { OperationErrorDetails } from '../zod-graphql-client/operation-error.ts';
 import type { OperationHandle } from '../zod-graphql-client/operation-handle.ts';
@@ -200,25 +200,7 @@ function buildClientMethods(state: FakeClientState): GraphqlClient {
             maybeOptions: rest[1]
         });
     }
-    async function queryOrThrow<
-        Schema extends QuerySchema,
-        Variables extends MaybeVariables = undefined
-    >(
-        handle: OperationHandle<Schema, Variables>,
-        ...rest: OperationCallArgs<Variables>
-    ): Promise<TypeOf<Schema>> {
-        return extractDataOrThrow(await query(handle, ...rest));
-    }
-    async function mutateOrThrow<
-        Schema extends QuerySchema,
-        Variables extends MaybeVariables = undefined
-    >(
-        handle: OperationHandle<Schema, Variables>,
-        ...rest: OperationCallArgs<Variables>
-    ): Promise<TypeOf<Schema>> {
-        return extractDataOrThrow(await mutate(handle, ...rest));
-    }
-    return { query, queryOrThrow, mutate, mutateOrThrow };
+    return addThrowingOperations({ query, mutate });
 }
 
 type Inspectors = {

@@ -3,9 +3,9 @@ import { createZodMutators } from './mutations.ts';
 import {
     zodMutationOperatorCategories,
     zodMutationOperators,
-    type ZodMutationOperator
+    type ZodMutationOperator,
+    type ZodMutatorSettings
 } from './operator.ts';
-import type { ZodMutatorSettings } from './entry-point.ts';
 
 type MutatorRegistryModule = {
     readonly allMutators: MutableMutatorList;

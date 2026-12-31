@@ -2,8 +2,8 @@
 import {
     $ZodUndefined
 } from 'zod/v4/core';
-import type { BuildContext } from './build-context.ts';
 import { isCustomScalarSchema } from './custom-scalar.ts';
+import type { FragmentDefinition } from './fragment-definitions.ts';
 import {
     type FieldArray,
     type FieldSchema,
@@ -31,6 +31,17 @@ import {
 import { normalizeParameterList } from './values/parameter-list.ts';
 import type { NormalizedGraphqlValue } from './values/value.ts';
 import { mergeVariables } from './values/variable-set.ts';
+
+// StrictObjectSchema<FieldShape> as a Map key triggers TS2589 (excessively deep). The shape
+// of the schema is irrelevant for identity-based lookups, so we widen to FieldSchema here.
+/* eslint-disable functional/type-declaration-immutability, enormora-typescript/prefer-readonly-types -- mutable accumulator threaded through the recursive serializer */
+export type BuildContext = {
+    counts: ReadonlyMap<FieldSchema, number>;
+    nameForSchema: Map<FieldSchema, string>;
+    counterPerTypeName: Map<string, number>;
+    definitions: Map<string, FragmentDefinition>;
+};
+/* eslint-enable functional/type-declaration-immutability, enormora-typescript/prefer-readonly-types -- end of the mutable accumulator type */
 
 export type SerializedRootShape = {
     readonly bodyEntries: readonly string[];
