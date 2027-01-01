@@ -1,5 +1,4 @@
 /* eslint-disable no-underscore-dangle -- we need to access _zod */
-/* eslint-disable functional/prefer-immutable-types -- parameters are third-party zod schema types that are only read */
 import {
     $ZodArray,
     $ZodBoolean,
@@ -31,7 +30,7 @@ function hasIntegerFormatDefinition(definition: NumberFormatDefinition): boolean
     return definition.format !== undefined && integerNumberFormats.has(definition.format);
 }
 
-function hasIntegerFormat(schema: $ZodNumber): boolean {
+function hasIntegerFormat(schema: Readonly<$ZodNumber>): boolean {
     const { def } = schema._zod;
     if (hasIntegerFormatDefinition(def)) {
         return true;
@@ -43,10 +42,11 @@ function hasIntegerFormat(schema: $ZodNumber): boolean {
     });
 }
 
-type UnwrappedNullable = { readonly innerSchema: $ZodType; readonly isNullable: boolean; };
+type InferenceSchema = Readonly<$ZodType>;
+type UnwrappedNullable = { readonly innerSchema: InferenceSchema; readonly isNullable: boolean; };
 
-function unwrapNullable(schema: $ZodType): UnwrappedNullable {
-    let current: $ZodType = schema;
+function unwrapNullable(schema: InferenceSchema): UnwrappedNullable {
+    let current = schema;
     let isNullable = false;
     while (current instanceof $ZodNullable || current instanceof $ZodOptional) {
         current = current._zod.def.innerType;
@@ -55,14 +55,14 @@ function unwrapNullable(schema: $ZodType): UnwrappedNullable {
     return { innerSchema: current, isNullable };
 }
 
-export function inferGraphqlType(schema: $ZodType): string {
+export function inferGraphqlType(schema: InferenceSchema): string {
     const { innerSchema, isNullable } = unwrapNullable(schema);
 
     const nonNullType = inferNonNullType(innerSchema);
     return isNullable ? nonNullType : `${nonNullType}!`;
 }
 
-function inferPrimitiveType(schema: $ZodType): string | null {
+function inferPrimitiveType(schema: InferenceSchema): string | null {
     if (schema instanceof $ZodString) {
         return 'String';
     }
@@ -83,7 +83,7 @@ function buildInferenceErrorMessage(kind: string): string {
         .join(' ');
 }
 
-function inferNonNullType(schema: $ZodType): string {
+function inferNonNullType(schema: InferenceSchema): string {
     if (schema instanceof $ZodArray) {
         return `[${inferGraphqlType(schema._zod.def.element)}]`;
     }
