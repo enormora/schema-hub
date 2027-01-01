@@ -1,4 +1,3 @@
-/* eslint-disable functional/prefer-immutable-types -- parameters are third-party zod issue types that are only read */
 import type {
     $ZodIssueInvalidStringFormat,
     $ZodIssueStringIncludes,
@@ -8,29 +7,31 @@ import type {
     $ZodStringFormats
 } from 'zod/v4/core';
 
+type StringFormatIssue = Readonly<$ZodIssueInvalidStringFormat | $ZodStringFormatIssues>;
+
 function isStringFormatIssue<Format extends $ZodStringFormats>(
-    issue: $ZodIssueInvalidStringFormat,
+    issue: StringFormatIssue,
     format: Format
-): issue is Extract<$ZodStringFormatIssues, { readonly format: Format; }> {
+): issue is Readonly<Extract<$ZodStringFormatIssues, { readonly format: Format; }>> {
     return issue.format === format;
 }
 
-function formatRegexValidation(issue: $ZodIssueStringInvalidRegex): string {
+function formatRegexValidation(issue: Readonly<$ZodIssueStringInvalidRegex>): string {
     return `string doesn’t match expected pattern ${issue.pattern}`;
 }
 
-function formatJwtValidation(issue: $ZodIssueStringInvalidJWT): string {
+function formatJwtValidation(issue: Readonly<$ZodIssueStringInvalidJWT>): string {
     if (issue.algorithm !== undefined) {
         return `invalid jwt (expected algorithm ${issue.algorithm})`;
     }
     return 'invalid jwt';
 }
 
-function formatIncludesValidation(issue: $ZodIssueStringIncludes): string {
+function formatIncludesValidation(issue: Readonly<$ZodIssueStringIncludes>): string {
     return `string must include "${issue.includes}"`;
 }
 
-function formatPositionalFormat(issue: $ZodIssueInvalidStringFormat | $ZodStringFormatIssues): string | null {
+function formatPositionalFormat(issue: StringFormatIssue): string | null {
     if (isStringFormatIssue(issue, 'starts_with')) {
         return `string must start with "${issue.prefix}"`;
     }
@@ -40,7 +41,7 @@ function formatPositionalFormat(issue: $ZodIssueInvalidStringFormat | $ZodString
     return null;
 }
 
-function formatSpecificFormat(issue: $ZodIssueInvalidStringFormat | $ZodStringFormatIssues): string | null {
+function formatSpecificFormat(issue: StringFormatIssue): string | null {
     if (isStringFormatIssue(issue, 'regex')) {
         return formatRegexValidation(issue);
     }
@@ -53,6 +54,6 @@ function formatSpecificFormat(issue: $ZodIssueInvalidStringFormat | $ZodStringFo
     return formatPositionalFormat(issue);
 }
 
-export function formatInvalidStringIssueMessage(issue: $ZodIssueInvalidStringFormat | $ZodStringFormatIssues): string {
+export function formatInvalidStringIssueMessage(issue: StringFormatIssue): string {
     return formatSpecificFormat(issue) ?? `invalid ${issue.format}`;
 }
