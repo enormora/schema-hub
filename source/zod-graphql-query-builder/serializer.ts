@@ -1,6 +1,7 @@
 /* eslint-disable no-underscore-dangle -- we need to access _zod */
 import {
-    $ZodUndefined
+    $ZodUndefined,
+    type util as zodUtil
 } from 'zod/v4/core';
 import { isCustomScalarSchema } from './custom-scalar.ts';
 import type { FragmentDefinition } from './fragment-definitions.ts';
@@ -53,7 +54,7 @@ type FragmentAllocation = {
     readonly typeName: string;
 };
 
-type DiscriminatorValue = boolean | number | string;
+type DiscriminatorValue = NonNullable<zodUtil.Primitive>;
 
 const minimumReuseCountForFragment = 2;
 
@@ -329,14 +330,13 @@ function wrapFragmentReferenceAsBody(
 }
 
 function lookupDiscriminatorName(
-    discriminatorName: unknown,
+    discriminatorName: zodUtil.Primitive,
     index: number
 ): DiscriminatorValue {
     if (discriminatorName === undefined || discriminatorName === null) {
         throw new Error(`Fragment name for index ${index} is undefined`);
     }
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion -- discriminator values come from zod's untyped PropValues but are always primitives
-    return discriminatorName as DiscriminatorValue;
+    return discriminatorName;
 }
 
 function serializeInlineUnionOption(
