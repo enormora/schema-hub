@@ -122,9 +122,8 @@ function buildOperationFinders(recordedOperations: readonly RecordedOperation[])
 }
 
 type FakeClientState = {
-    readonly results: readonly FakeResult[];
-    // eslint-disable-next-line enormora-typescript/prefer-readonly-types -- appended to in place as operations are invoked
-    readonly recordedOperations: RecordedOperation[];
+    readonly readNextResult: () => FakeResult;
+    readonly recordOperation: (operation: RecordedOperation) => void;
 };
 
 const defaultResult: FakeResult = { data: {} };
@@ -153,9 +152,9 @@ function recordAndRespond<Schema extends QuerySchema>(
         variableDefinitions: inputs.variableDefinitions,
         variableValues: inputs.variableValues
     });
-    const result = state.results[state.recordedOperations.length] ?? defaultResult;
+    const result = state.readNextResult();
 
-    state.recordedOperations.push({
+    state.recordOperation({
         type: invocation.type,
         schema: inputs.schema,
         payload,
@@ -240,7 +239,14 @@ function buildInspectors(recordedOperations: readonly RecordedOperation[]): Insp
 export function createFakeGraphqlClient(clientOptions: FakeClientOptions = {}): FakeGraphqlClient {
     const { results = [] } = clientOptions;
     const recordedOperations: RecordedOperation[] = [];
-    const state: FakeClientState = { results, recordedOperations };
+    const state: FakeClientState = {
+        readNextResult() {
+            return results[recordedOperations.length] ?? defaultResult;
+        },
+        recordOperation(operation) {
+            recordedOperations.push(operation);
+        }
+    };
     const clientMethods = buildClientMethods(state);
     const inspectors = buildInspectors(recordedOperations);
     const finders = buildOperationFinders(recordedOperations);
