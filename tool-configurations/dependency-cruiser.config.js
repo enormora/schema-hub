@@ -6,7 +6,6 @@ const entryPoints = [
     String.raw`^source/zod-graphql-fake-client/fake-client\.ts$`,
     String.raw`^source/stryker-zod-mutator/entry-point\.ts$`,
     String.raw`^tool-configurations/[^/]+\.config\.(js|ts)$`,
-    String.raw`^(eslint|packtory)\.config\.js$`,
     testFiles
 ];
 

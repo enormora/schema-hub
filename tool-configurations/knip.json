@@ -8,14 +8,12 @@
         "source/stryker-zod-mutator/entry-point.ts!",
         "source/**/*.test.ts",
         "source/**/*.type-test.ts",
-        "tool-configurations/*.config.js",
-        "packtory.config.js"
+        "tool-configurations/*.config.js"
     ],
     "project": [
         "source/**/*.ts!",
         "!source/**/*.test.ts!",
         "!source/**/*.type-test.ts!",
-        "*.js",
         "tool-configurations/*.js"
     ],
     "ignoreDependencies": [

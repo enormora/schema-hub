@@ -8,7 +8,7 @@ compile:
     tsc -b integration-tests/tsconfig.json
 
 eslint *OPTIONS:
-    eslint . .github --cache --cache-location './target/.eslintcache' --cache-strategy content --max-warnings 0 {{OPTIONS}}
+    eslint --config tool-configurations/eslint.config.js . .github --cache --cache-location './target/.eslintcache' --cache-strategy content --max-warnings 0 {{OPTIONS}}
 
 eslint-fix: (eslint '--fix')
 
@@ -16,7 +16,7 @@ lint-filename:
     ls-lint -config tool-configurations/ls-lint.yml
 
 lint-dependencies:
-    depcruise source tool-configurations eslint.config.js packtory.config.js --config tool-configurations/dependency-cruiser.config.js
+    depcruise source tool-configurations --config tool-configurations/dependency-cruiser.config.js
 
 lint-unused-code:
     knip --config tool-configurations/knip.json
@@ -32,10 +32,10 @@ test-unit:
     mt target/build/source
 
 test-unit-with-coverage: compile
-    c8 mt target/build/source
+    c8 --config tool-configurations/c8.json mt target/build/source
 
 test-types:
-    tstyche
+    tstyche --config tool-configurations/tstyche.json
 
 test-integration: compile
     mt target/build/integration-tests
@@ -43,10 +43,10 @@ test-integration: compile
 test: test-unit-with-coverage test-types test-integration
 
 packtory-dry-run: compile
-    packtory publish
+    packtory publish --config tool-configurations/packtory.config.js
 
 packtory-publish: compile
-    packtory publish --no-dry-run
+    packtory publish --config tool-configurations/packtory.config.js --no-dry-run
 
 release-gate: compile
-    github-release-gate
+    github-release-gate --config tool-configurations/packtory.config.js
